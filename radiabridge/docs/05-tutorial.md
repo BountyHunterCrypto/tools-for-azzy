@@ -559,6 +559,10 @@ Use this as your acceptance test:
 | 10 | Alarm + acknowledge | lower `rateUsvH`, rebuild, start bridge, press ack | alarm card + vibration; ack returns to normal |
 | 11 | Dose sanity | 1 h background vs detector's dose | agree within a few percent |
 
+If any row fails, jump to the matching item in
+[`06-verification.md`](06-verification.md) (U1–U10): each has the likely causes, the next
+step to try, and what to record for a report.
+
 ---
 
 ## Part 7 — Troubleshooting
@@ -607,4 +611,9 @@ serves one phone session. Nothing X must be disconnected while the bridge is con
 **What is still unverified?** Real Watch Pro 3 BLE behaviour, the exact RadiaCode
 notification text on your phone, the button codes, and the Android app's first compile
 (no Android SDK was available in the environment where the repo was assembled). The
-checklist in Part 6 is designed to surface each of those quickly.
+checklist in Part 6 is designed to surface each of those quickly. For the full
+claim-by-claim ledger — what is verified, at what level, what each gap means, and a
+numbered test plan for every unverified item — see
+[`06-verification.md`](06-verification.md). If a hardware test fails, the
+[bring-up report template](06-verification.md#bring-up-report-template) lists what to
+include in a GitHub issue.

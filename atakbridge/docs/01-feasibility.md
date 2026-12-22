@@ -1,5 +1,23 @@
 # Phase 1 — Feasibility
 
+## Context and scope
+
+- This project comes from a **training / for-fun brief** ("helps people learn stuff").
+  It is an educational demonstration of how far a stock CMF Watch Pro 3 can be pushed as
+  a companion display for ATAK — **not** an operational or safety tool. ATAK remains the
+  primary tactical software; the watch only shows supplementary information.
+- **The watch cannot stand alone.** It has no public app runtime/SDK and no app loader,
+  so a phone-side bridge (or computer, for testing) is always required. The brief's
+  "ATAK → Android Companion Bridge → CMF Watch Pro 3" architecture is therefore the
+  only practical shape, not a limitation of this implementation.
+- **No backend is required, and no cloud is used.** ATAK has native mesh integration
+  (device-to-device CoT, no server), and a self-hosted TAK server / forwarder also works.
+  AtakBridge simply listens to whatever CoT reaches its UDP port. The "backend" in the
+  architecture is the companion itself (the phone app or the Python process).
+- **Feasibility summary:** with a backend/bridge it is clearly doable (CoT in → text
+  cards, roster, alerts, and a phone-rendered map out); as a standalone watch app it is
+  not possible on stock firmware.
+
 ## The watch: what it is and what it can show
 
 The CMF Watch Pro 3 is **not Wear OS**: Zephyr RTOS on an Actions ATS3089C, 466×466

@@ -560,6 +560,10 @@ refreshed within its CoT `stale − time` window (fallback 300 s) produces `CONT
 | 10 | Android watch link | Start bridge, accept on watch | watch music card + contacts roster mirror the picture |
 | 11 | Interaction | buttons 1/2/3/4 | selection cycles, screen toggles, `ACT` shows in preview, back works |
 
+If any row fails, jump to the matching item in
+[`06-verification.md`](06-verification.md) (U1–U9): each has the likely causes, the next
+step to try, and what to record for a report.
+
 ---
 
 ## Part 7 — Troubleshooting
@@ -610,4 +614,9 @@ other (both apps can stay installed).
 
 **What is still unverified?** Real Watch Pro 3 BLE behaviour, real ATAK CoT output on
 your network, and the Android app's first compile (no Android SDK was available where
-the repo was assembled). The checklist in Part 6 surfaces each of those quickly.
+the repo was assembled). The checklist in Part 6 surfaces each of those quickly. For the
+full claim-by-claim ledger — what is verified, at what level, what each gap means, and a
+numbered test plan for every unverified item — see
+[`06-verification.md`](06-verification.md). If a hardware test fails, the
+[bring-up report template](06-verification.md#bring-up-report-template) lists what to
+include in a GitHub issue.

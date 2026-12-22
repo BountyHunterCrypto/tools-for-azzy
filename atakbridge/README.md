@@ -25,11 +25,21 @@ rendering; the watch displays finished strings and vibrates when something matte
 > drive a real watch, and how to build and install the Android app — with tests and
 > troubleshooting at every stage.
 
+> **What this is (and isn't):** a hobby/learning project built from a training brief.
+> It is **not** for operational, tactical, or safety use. The watch is **not
+> standalone** — it has no public app runtime, so a phone/computer bridge is always
+> required. AtakBridge needs **no cloud service**: it listens to ATAK's native mesh
+> output (device-to-device, no server) or to a self-hosted TAK server / forwarder on
+> your network.
+
 > **Status:** the Python implementation passes 51 unit, protocol, and pipeline tests and
-> a full simulated run. The Android app in `android/` has not yet been compiled or run
-> on a phone (no JDK/Android SDK in the build environment), and the CMF BLE protocol has
-> not been exercised on a physical Watch Pro 3. See
-> [Status & what is unverified](#status--what-is-unverified).
+> a full simulated run, and its UDP listener was exercised with fixture CoT over unicast
+> and multicast. The Android app in `android/` has **not** been compiled or run on a
+> phone, and the CMF BLE protocol has **not** been exercised on a physical Watch Pro 3.
+> Every verified and unverified claim — what it means and how to test it on your
+> hardware — is written down in
+> [`docs/06-verification.md`](docs/06-verification.md) and the repo-level
+> [`VERIFICATION.md`](../VERIFICATION.md).
 
 ---
 
@@ -45,6 +55,8 @@ rendering; the watch displays finished strings and vibrates when something matte
 | `docs/03-cot-and-atak-integration.md` | CoT fields, how to get ATAK traffic to the bridge, and how to replay test data. |
 | `docs/04-map-and-refresh.md` | Map rendering, views, alerts, refresh strategy, and tuning. |
 | [`docs/05-tutorial.md`](docs/05-tutorial.md) | **Start here:** full walkthrough from zero hardware to a real watch and the Android app. |
+| [`docs/06-verification.md`](docs/06-verification.md) | **What is proven, what is not, what it means, and how to test each unverified item on your hardware.** |
+| [`docs/GLOSSARY.md`](../docs/GLOSSARY.md) | Plain-English definitions of every term (CoT, Mesh SA, music card, FIND_WATCH, …). |
 
 ---
 
@@ -196,33 +208,34 @@ on the Pro 3 by Gadgetbridge):
 
 ---
 
-## Status & what is unverified
+## Verified vs unverified (summary)
 
-**Verified here (no hardware):**
+"Verified" here means **verified at the stated level**, never more. Full detail, meaning,
+and numbered test plans: [`docs/06-verification.md`](docs/06-verification.md).
 
-- CoT parsing (fields, multiple events, bad XML, TTL from `time`/`stale`), type
-  classification, geo math (haversine, bearing, compass, relative, formatting).
-- Picture: self resolution, distance-sorted contacts/waypoints, expiry, lost events.
-- Watch text views and contacts roster, including no-self and no-data cases.
-- Map renderer: PNG header/dimensions, determinism, affiliation colours present,
-  empty/self-only maps.
-- AES/FIPS vector, frame round-trip, CRC rejection, chunking, payload round-trips,
-  simulated watch handshake.
-- Pipeline: initial push, dedupe, button cycling/screen/active/back, alert suppression
-  on first batch, hostile-near alert + cooldown, arrival once, contact-lost, map file
-  output, and the full demo script end to end.
-- UDP listener (unicast and multicast) manually exercised against the fixture.
+| Area | Status | How to test / where |
+| --- | --- | --- |
+| CoT parsing, classification, TTL | ✅ verified (automated, simulated) | `TestCot` in `python atakbridge.py test` |
+| Geo math, tactical picture, cards, roster | ✅ verified (automated) | `TestGeo`, `TestPicture`, `TestCards` |
+| 466×466 map PNG (size, determinism, colours) | ✅ verified (automated) | `TestMap`; `python atakbridge.py render fixtures/demo_cot.xml --self ALPHA-1 --out map.png` |
+| AES, framing, chunking, payloads, sim handshake | ✅ verified (automated) | `TestProtocol`, `TestSimWatch` |
+| Full pipeline: dedupe, buttons, alerts, cooldown, demo | ✅ verified (automated) | `TestPipeline`; `python atakbridge.py sim --out map.png` |
+| UDP listener over unicast **and** multicast | ✅ exercised on a computer | Fixture sender + `listen` (tutorial Part 2) |
+| **Real watch: pairing, music card, contacts roster, alert cards + buzz** | ⚠️ **unverified** | `python atakbridge.py run --script demo` — [U1–U3](docs/06-verification.md#part-b--unverified-claims--and-how-to-test-them) |
+| **Watch media button codes** | ⚠️ **unverified** | `python atakbridge.py dump` — [U4](docs/06-verification.md#u4--media-button-mapping) |
+| **Android app compiles** | ⚠️ **unverified** (no JDK/Android SDK here) | `./gradlew assembleDebug` — [U5](docs/06-verification.md#u5--android-app-compiles) |
+| **Android app runs on a phone** (permissions, multicast lock, UDP, map preview, watch link, buttons) | ⚠️ **unverified** | [U6](docs/06-verification.md#u6--android-app-runtime-on-a-phone) |
+| **Real ATAK CoT arrives** (Mesh SA multicast or unicast forwarder; which objects are shared) | ⚠️ **unverified** | `python atakbridge.py listen` with ATAK — [U7](docs/06-verification.md#u7--real-atak-cot-reaches-the-bridge) |
+| **Self callsign with real traffic** | ⚠️ **unverified** | [U8](docs/06-verification.md#u8--self-identification-with-real-callsigns) |
+| **Battery / background survival** | ⚠️ **unverified** | [U9](docs/06-verification.md#u9--battery-and-background-behaviour) |
 
-**Not yet verified:**
-
-- Real CMF Watch Pro 3 over BLE (pairing, write timing, music card rendering, contacts
-  screen, vibration).
-- The Android app has not been compiled or run on a phone here (no JDK/Android SDK in
-  the build environment) — treat the first build as part of bring-up.
-- Real ATAK output: which CoT objects your ATAK build exports over UDP, and whether
-  Mesh SA multicast is enabled/reachable on your network. See
-  `docs/03-cot-and-atak-integration.md`.
-- Real-world battery impact.
+**What "unverified" means for you:** the logic is tested against a simulated watch and
+fixture data; what has not happened yet is a run on a physical Watch Pro 3, a real ATAK
+network, and a compiled Android app. The tutorial's [checklist](docs/05-tutorial.md#part-6--testing-checklist)
+and the verification doc's test plans close each gap in order, with expected results and
+failure handling. **Why the simulator isn't proof of the watch:** it shares the same
+framing/crypto/handshake code as the real transport, so it proves internal consistency,
+not firmware compatibility.
 
 **Known limits (by platform):**
 

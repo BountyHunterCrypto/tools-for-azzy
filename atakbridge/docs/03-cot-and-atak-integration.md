@@ -56,11 +56,12 @@ AtakBridge is a passive UDP listener on port **6969**, joined to multicast group
 **239.2.3.1** by default (and it also accepts unicast sent to that port). Pick whichever
 route matches how your ATAK is set up:
 
-### Route A — ATAK Mesh SA / multicast (default)
+### Route A — ATAK's native mesh / multicast (default; no server, no backend)
 
-ATAK's mesh situational-awareness mode broadcasts CoT on the well-known multicast group
-`239.2.3.1:6969`. The bridge's defaults match it, so you only need ATAK to be sending
-that traffic on the same network:
+ATAK's mesh situational-awareness mode broadcasts CoT device-to-device on the well-known
+multicast group `239.2.3.1:6969` — no TAK server or internet connection is involved. The
+bridge's defaults match it, so you only need ATAK to be sending that traffic on the same
+network:
 
 1. Put the phone running ATAK and the phone/computer running AtakBridge on the **same
    Wi-Fi network** (or a hotspot both join).
@@ -73,10 +74,11 @@ that traffic on the same network:
 4. On Android, AtakBridge acquires a `WifiManager.MulticastLock` while the bridge is
    running. On a computer, `atakbridge.py` joins the group with `IP_ADD_MEMBERSHIP`.
 
-### Route B — unicast from a forwarder, TAK server, or another device
+### Route B — unicast from a self-hosted TAK server, forwarder, or another device
 
-If you already have something that can forward CoT to an IP and port (a TAK server data
-package, a CoT relay, another AtakBridge on a different machine, or a test script):
+If you already run something that can forward CoT to an IP and port (a **self-hosted**
+TAK server such as FreeTAKServer or TAK Server, a CoT relay, another AtakBridge on a
+different machine, or a test script), point it at the bridge:
 
 ```bash
 python atakbridge.py listen --multicast off --port 6969      # binds 0.0.0.0:6969, unicast only

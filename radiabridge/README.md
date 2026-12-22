@@ -26,8 +26,10 @@ vibration trigger, which keeps it light on processing and battery.
 > **Status:** the Python bridge, protocol implementation, and alarm/dose logic pass
 > 48 unit and pipeline tests and a full simulated run. The CMF BLE protocol is
 > reverse-engineered and has **not** been exercised on a physical Watch Pro 3, and
-> the Android app in `android/` has not yet been built or run on a device. See
-> [Status & what is unverified](#status--what-is-unverified).
+> the Android app in `android/` has not yet been built or run on a device. Every
+> verified and unverified claim — what it means and how to test it on your hardware —
+> is written down in [`docs/06-verification.md`](docs/06-verification.md) and the
+> repo-level [`VERIFICATION.md`](../VERIFICATION.md).
 
 ---
 
@@ -43,6 +45,8 @@ vibration trigger, which keeps it light on processing and battery.
 | `docs/03-radiacode-data-source.md` | Notification format, unit normalisation, and the optional direct-BLE backend. |
 | `docs/04-dose-and-alarm-tuning.md` | Integration method and threshold guidance. |
 | [`docs/05-tutorial.md`](docs/05-tutorial.md) | **Start here:** full walkthrough — install, test, simulate, read your phone, run a real watch, build the Android app, tune, test checklist, troubleshooting. |
+| [`docs/06-verification.md`](docs/06-verification.md) | **What is proven, what is not, what it means, and how to test each unverified item on your hardware.** |
+| [`docs/GLOSSARY.md`](../docs/GLOSSARY.md) | Plain-English definitions of every term (µSv/h, trapezoid, latching, music card, FIND_WATCH, …). |
 
 ---
 
@@ -191,31 +195,43 @@ layouts verified in Python are the layouts copied into Kotlin.
 
 ---
 
-## Status & what is unverified
+## Verified vs unverified (summary)
 
-**Verified here (no hardware needed):**
+"Verified" here means **verified at the stated level**, never more. Every claim, what it
+means in plain English, and the numbered test plan to close each gap on your hardware is
+in [`docs/06-verification.md`](docs/06-verification.md) (shared model:
+[`../VERIFICATION.md`](../VERIFICATION.md)).
 
-- AES-128-CBC against FIPS-197 and NIST CBC vectors.
-- Frame encode/decode, CRC rejection, chunking at small MTU, payload layouts.
-- Notification parser (units, comma decimals, CPS→CPM, garbage rejection).
-- Trapezoidal integration, gap clamping, NO DATA pause, event dose reset.
-- Alarm dwell, hysteresis, latching, non-latching clear, acknowledge, dose trip.
-- End-to-end simulated pipeline including the simulated watch handshake.
+| Area | Status | How to test / where |
+| --- | --- | --- |
+| AES-128-CBC vs FIPS-197 / NIST vectors | ✅ verified (automated) | `TestAes` in `python radiabridge.py test` |
+| Frame encode/decode, CRC rejection, chunking, payload layouts | ✅ verified (automated) | `TestFrame`, `TestPayloads` |
+| Notification parser (units, comma decimals, CPS→CPM, garbage) | ✅ verified (automated) | `TestParser` |
+| Trapezoidal dose, gap clamp, NO DATA pause, event dose reset | ✅ verified (automated) | `TestIntegrator`, `TestPipeline` |
+| Alarm dwell, hysteresis, latching, auto-clear, ack, dose trip | ✅ verified (automated) | `TestAlarm` |
+| Full loop vs simulated watch (cards, alarm card, buzz, dedupe, buttons, remap) | ✅ verified (automated) | `TestPipeline`, `TestSimWatch`, `python radiabridge.py sim` |
+| `scan` fails gracefully without adb; watchface PNG; scaffold matches `android/` | ✅ exercised on a computer | CLI + CI drift check |
+| **Real Watch Pro 3: pairing, auth, frames** | ⚠️ **unverified** | `python radiabridge.py run --script demo` — [U1](docs/06-verification.md#u1--real-cmf-watch-pro-3-pairing-and-authentication) |
+| **Music card rendering (two lines, silent, in place)** | ⚠️ **unverified** | Same run — [U2](docs/06-verification.md#u2--music-card-rendering-on-the-watch) |
+| **Alarm notification card + vibration** | ⚠️ **unverified** | Demo reaches the alarm at ~2 min — [U3](docs/06-verification.md#u3--alarm-notification-card-and-vibration) |
+| **Media button codes** | ⚠️ **unverified** | `python radiabridge.py dump` — [U4](docs/06-verification.md#u4--media-button-codes) |
+| **Your RadiaCode app's notification text format** | ⚠️ **unverified** | `python radiabridge.py scan` — [U5](docs/06-verification.md#u5--the-radiacode-notification-format-on-your-phone) |
+| **Android app compiles** | ⚠️ **unverified** (no JDK/Android SDK here) | `./gradlew assembleDebug` — [U6](docs/06-verification.md#u6--android-app-compiles) |
+| **Android app runs on a phone** (permissions, service, watch link, buttons, reset, persistence) | ⚠️ **unverified** | Tutorial Part 4 — [U7](docs/06-verification.md#u7--android-app-runtime-on-a-phone) |
+| **Alarm + acknowledge on real hardware** | ⚠️ **unverified** | Safe threshold test — [U8](docs/06-verification.md#u8--alarm-and-acknowledge-on-real-hardware) |
+| **Dose calibration vs the detector** | ⚠️ **unverified** | 1-hour comparison — [U9](docs/06-verification.md#u9--dose-calibration-against-the-detector) |
+| **Battery and background survival** | ⚠️ **unverified** | 1-hour locked-phone test — [U10](docs/06-verification.md#u10--battery-and-background-survival) |
 
-**Not yet verified:**
+**What "unverified" means for you:** the logic is proven against a simulated watch and
+fixture strings; what has not happened yet is a run on a physical Watch Pro 3, against
+your phone's real RadiaCode notification, and a compiled Android app. The tutorial's
+[checklist](docs/05-tutorial.md#part-6--testing-checklist) and the verification doc's
+test plans close each gap in order, with expected results and failure handling. **Why
+the simulator isn't proof of the watch:** it shares the same framing/crypto/handshake
+code as the real transport, so it proves internal consistency, not firmware
+compatibility.
 
-- Real CMF Watch Pro 3 over BLE (pairing, shell commands, write timing, music-card
-  rendering, vibration). Everything BLE-side is written against the community
-  protocol, not a captured Pro 3 session.
-- The Android app has not been compiled or run on a phone here (no JDK/Android SDK in
-  the build environment). Treat the first `./gradlew assembleDebug` as part of bring-up.
-- The exact notification text the RadiaCode app publishes on your phone. Run
-  `python radiabridge.py scan` or `adb shell dumpsys notification --noredact | findstr radiacode`
-  and adjust `DOSE_RE` / `ReadingParser` if the format differs.
-- Button codes for active mode / acknowledge (use `dump`).
-- Real-world battery impact.
-
-**Known limits:**
+**Known limits (by design, not unverified):**
 
 - The official RadiaCode app must stay running; if Android kills it, the watch shows
   `NO DATA` and the integral pauses.
