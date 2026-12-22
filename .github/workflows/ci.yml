@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  radiabridge:
+    name: RadiaBridge (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    defaults:
+      run:
+        working-directory: radiabridge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Unit and pipeline tests
+        run: python radiabridge.py test
+      - name: Simulated end-to-end run
+        run: python radiabridge.py sim > /dev/null
+      - name: Android scaffold matches android/
+        run: |
+          python radiabridge.py scaffold /tmp/radia-scaffold
+          diff -r /tmp/radia-scaffold/android android
