@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Demo tactical picture for AtakBridge — six Cursor on Target (CoT) events.
+  Replay it with:   python atakbridge.py render fixtures/demo_cot.xml --out map.png
+  Or pipe it to UDP: see docs/03-cot-and-atak-integration.md
+-->
+<event version="2.0" uid="SELF-1" type="a-f-G-U-C" time="2026-12-21T22:00:00Z" start="2026-12-21T22:00:00Z" stale="2026-12-21T22:05:00Z" how="m-g">
+  <point lat="34.0500" lon="-118.2400" hae="100.0" ce="10.0" le="5.0"/>
+  <detail>
+    <contact callsign="ALPHA-1"/>
+    <__group name="Cyan" role="Team Lead"/>
+    <track course="45.0" speed="1.2"/>
+    <status battery="87"/>
+    <remarks>self / team lead</remarks>
+  </detail>
+</event>
+<event version="2.0" uid="VIPER-1" type="a-f-G-U-C" time="2026-12-21T22:00:00Z" start="2026-12-21T22:00:00Z" stale="2026-12-21T22:05:00Z" how="m-g">
+  <point lat="34.0525" lon="-118.2360" hae="104.0" ce="12.0" le="6.0"/>
+  <detail>
+    <contact callsign="VIPER"/>
+    <__group name="Cyan" role="Team Member"/>
+    <track course="220.0" speed="1.0"/>
+    <status battery="76"/>
+  </detail>
+</event>
+<event version="2.0" uid="BRAVO-1" type="a-f-G-U-C" time="2026-12-21T22:00:00Z" start="2026-12-21T22:00:00Z" stale="2026-12-21T22:05:00Z" how="m-g">
+  <point lat="34.0470" lon="-118.2440" hae="98.0" ce="14.0" le="7.0"/>
+  <detail>
+    <contact callsign="BRAVO"/>
+    <__group name="Cyan" role="Team Member"/>
+    <track course="30.0" speed="0.4"/>
+    <status battery="64"/>
+  </detail>
+</event>
+<event version="2.0" uid="RAVEN-1" type="a-h-G" time="2026-12-21T22:00:00Z" start="2026-12-21T22:00:00Z" stale="2026-12-21T22:05:00Z" how="m-g">
+  <point lat="34.0560" lon="-118.2500" hae="110.0" ce="30.0" le="10.0"/>
+  <detail>
+    <contact callsign="RAVEN"/>
+    <track course="120.0" speed="3.0"/>
+  </detail>
+</event>
+<event version="2.0" uid="LZ-1" type="b-m-p-w" time="2026-12-21T22:00:00Z" start="2026-12-21T22:00:00Z" stale="2026-12-22T04:00:00Z" how="h-g-i-g-o">
+  <point lat="34.0530" lon="-118.2385" hae="101.0" ce="5.0" le="3.0"/>
+  <detail>
+    <contact callsign="LZ-1"/>
+    <remarks>landing zone</remarks>
+  </detail>
+</event>
+<event version="2.0" uid="OBJ-7" type="b-m-p-s-p-i" time="2026-12-21T22:00:00Z" start="2026-12-21T22:00:00Z" stale="2026-12-22T04:00:00Z" how="h-g-i-g-o">
+  <point lat="34.0480" lon="-118.2350" hae="99.0" ce="5.0" le="3.0"/>
+  <detail>
+    <contact callsign="OBJ-7"/>
+    <remarks>observation post / point of interest</remarks>
+  </detail>
+</event>

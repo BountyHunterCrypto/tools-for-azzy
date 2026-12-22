@@ -28,3 +28,29 @@ jobs:
         run: |
           python radiabridge.py scaffold /tmp/radia-scaffold
           diff -r /tmp/radia-scaffold/android android
+
+  atakbridge:
+    name: AtakBridge (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    defaults:
+      run:
+        working-directory: atakbridge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Unit, protocol, and pipeline tests
+        run: python atakbridge.py test
+      - name: Simulated end-to-end run + map render
+        run: python atakbridge.py sim --out /tmp/map.png
+      - name: Render fixture to PNG
+        run: python atakbridge.py render fixtures/demo_cot.xml --self ALPHA-1 --out /tmp/demo.png
+      - name: Android scaffold copies the full tree
+        run: |
+          python atakbridge.py scaffold /tmp/atak-scaffold
+          diff -r /tmp/atak-scaffold/android android

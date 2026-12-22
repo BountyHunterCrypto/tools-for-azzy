@@ -18,8 +18,13 @@ RadiaCode RC-10x ──BLE──▶ official RadiaCode app   (owns the detector,
 Everything is computed on the phone. The watch only receives finished strings and a
 vibration trigger, which keeps it light on processing and battery.
 
+> **New here?** Follow the **[step-by-step tutorial](docs/05-tutorial.md)** — it walks
+> from running the tests and simulator with zero hardware, to reading real RadiaCode
+> data from your phone, driving a real watch, and building/installing the Android app,
+> with a test and troubleshooting table for every stage.
+
 > **Status:** the Python bridge, protocol implementation, and alarm/dose logic pass
-> 47 unit and pipeline tests and a full simulated run. The CMF BLE protocol is
+> 48 unit and pipeline tests and a full simulated run. The CMF BLE protocol is
 > reverse-engineered and has **not** been exercised on a physical Watch Pro 3, and
 > the Android app in `android/` has not yet been built or run on a device. See
 > [Status & what is unverified](#status--what-is-unverified).
@@ -37,6 +42,7 @@ vibration trigger, which keeps it light on processing and battery.
 | `docs/02-architecture.md` | Components, rules, and failure-mode handling. |
 | `docs/03-radiacode-data-source.md` | Notification format, unit normalisation, and the optional direct-BLE backend. |
 | `docs/04-dose-and-alarm-tuning.md` | Integration method and threshold guidance. |
+| [`docs/05-tutorial.md`](docs/05-tutorial.md) | **Start here:** full walkthrough — install, test, simulate, read your phone, run a real watch, build the Android app, tune, test checklist, troubleshooting. |
 
 ---
 
@@ -60,9 +66,13 @@ Requires Python 3.10+.
 ```bash
 cd radiabridge
 
-python radiabridge.py test          # 47 tests: AES vectors, framing, payloads, parser, dose, alarms, pipeline, sim watch
+python radiabridge.py test          # 48 tests: AES vectors, framing, payloads, parser, dose, alarms, pipeline, sim watch
 python radiabridge.py sim           # full pipeline against the simulated watch (instant, virtual clock)
 ```
+
+Then, when you have hardware, continue with the [tutorial](docs/05-tutorial.md):
+Part 2 (`scan` with your phone over adb), Part 3 (`run` / `dump` against a real watch
+from a computer), Part 4 (build and install the Android app).
 
 `sim` replays a scripted radiation event: background → elevated → alarm → latching
 alarm → readings below threshold → final background. It prints every frame the watch
@@ -75,6 +85,7 @@ python radiabridge.py scan                  # print RadiaCode notification lines
 python radiabridge.py run                   # real watch over BLE (needs `pip install bleak`), adb notification source
 python radiabridge.py run --script demo     # real watch over BLE, scripted demo readings (real-time)
 python radiabridge.py dump                  # print raw media-button codes from the watch (learn your button codes)
+python radiabridge.py run --active-button 3 --ack-button 1   # use remapped button codes learned with dump
 python radiabridge.py scaffold some-dir     # write the Android app tree into some-dir/android
 ```
 

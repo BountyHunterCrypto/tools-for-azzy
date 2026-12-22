@@ -16,6 +16,11 @@ local.properties
 *.bin
 captures/
 
+# Generated previews / scratch
+map.png
+atakbridge/map.png
+radiabridge/map.png
+
 # OS / editors
 .DS_Store
 Thumbs.db

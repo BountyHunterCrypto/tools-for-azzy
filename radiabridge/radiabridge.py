@@ -360,6 +360,8 @@ class Cfg:
     idle_s: float = 30.0
     active_s: float = 2.0
     alarm_s: float = 1.0
+    active_button: int = 1
+    ack_button: int = 2
 
 
 class Alarm:
@@ -737,11 +739,11 @@ class Bridge:
         self.last_at: float | None = None
 
     def on_button(self, code: int) -> None:
-        if code == 2 and self.alarm.state == "alarm":
+        if code == self.cfg.ack_button and self.alarm.state == "alarm":
             self.alarm.ack()
             self.last_push = None
             self.say("acknowledged")
-        elif code == 1:
+        elif code == self.cfg.active_button:
             self.active = not self.active
             self.say(f"active mode {'on' if self.active else 'off'}")
 
@@ -1101,6 +1103,21 @@ class TestPipeline(unittest.IsolatedAsyncioTestCase):
         watch, _, bridge = await self.run_script([(0.0, "0.12 uSv/h")] * 2)
         await watch.press(2)
         self.assertEqual(bridge.alarm.state, "normal")
+
+    async def test_custom_button_codes(self):
+        watch, clock = SimWatch(), VirtualClock()
+        bridge = Bridge(Cfg(active_button=7, ack_button=9), clock, watch, verbose=False)
+        watch.on_button = bridge.on_button
+        await watch.press(1)  # default code: ignored when remapped
+        self.assertFalse(bridge.active)
+        await watch.press(7)
+        self.assertTrue(bridge.active)
+        steps = [(0.0, "0.12 uSv/h")] + [(1.0, "1.20 uSv/h")] * 5
+        watch2, _, bridge2 = await self.run_script(steps)
+        self.assertEqual(bridge2.alarm.state, "alarm")
+        bridge2.cfg.ack_button = 9
+        await watch2.press(9)
+        self.assertEqual(bridge2.alarm.state, "normal")
 
     async def test_event_dose_reported(self):
         steps = [(0.0, "0.12 uSv/h")] + [(1.0, "1.20 uSv/h")] * 6
@@ -2314,7 +2331,9 @@ def cmd_scaffold(target: str) -> int:
 async def cmd_run(args) -> int:
     watch = SimWatch() if args.transport == "sim" else BleTransport()
     clock = VirtualClock() if args.transport == "sim" else RealClock()
-    bridge = Bridge(Cfg(), clock, watch, verbose=args.transport == "sim")
+    cfg = Cfg(active_button=getattr(args, "active_button", 1),
+              ack_button=getattr(args, "ack_button", 2))
+    bridge = Bridge(cfg, clock, watch, verbose=args.transport == "sim")
     watch.on_button = bridge.on_button
     if getattr(args, "dump", False):
         def on_button(code: int) -> None:
@@ -2362,6 +2381,10 @@ def main() -> int:
     run = sub.add_parser("run")
     run.add_argument("--transport", choices=["ble", "sim"], default="ble")
     run.add_argument("--script", choices=["demo"], default=None)
+    run.add_argument("--active-button", type=int, default=1,
+                     help="media-button code that toggles active mode (learn codes with dump)")
+    run.add_argument("--ack-button", type=int, default=2,
+                     help="media-button code that acknowledges an alarm")
 
     args = ap.parse_args()
     if args.cmd == "test":
@@ -2377,7 +2400,8 @@ def main() -> int:
         return 0
     if args.cmd == "dump":
         print("press watch media buttons; codes print below")
-        return asyncio.run(cmd_run(argparse.Namespace(transport="ble", script=None, dump=True)))
+        return asyncio.run(cmd_run(argparse.Namespace(transport="ble", script=None, dump=True,
+                                                       active_button=1, ack_button=2)))
     if args.cmd in ("sim", "run"):
         try:
             return asyncio.run(cmd_run(args))

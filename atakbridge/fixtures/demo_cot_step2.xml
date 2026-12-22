@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Second batch for the live-alert demo. Send this AFTER fixtures/demo_cot.xml:
+    - SELF-1 moves next to LZ-1  -> ARRIVED alert
+    - RAVEN-1 closes inside 300 m -> HOSTILE NEAR alert
+    - VIPER-1 moves closer
+  See docs/05-tutorial.md, Part 2.
+-->
+<event version="2.0" uid="SELF-1" type="a-f-G-U-C" time="2026-12-21T22:01:00Z" start="2026-12-21T22:01:00Z" stale="2026-12-21T22:06:00Z" how="m-g">
+  <point lat="34.05285" lon="-118.23855" hae="100.0" ce="10.0" le="5.0"/>
+  <detail>
+    <contact callsign="ALPHA-1"/>
+    <__group name="Cyan" role="Team Lead"/>
+    <track course="40.0" speed="0.9"/>
+    <status battery="86"/>
+  </detail>
+</event>
+<event version="2.0" uid="RAVEN-1" type="a-h-G" time="2026-12-21T22:01:00Z" start="2026-12-21T22:01:00Z" stale="2026-12-21T22:06:00Z" how="m-g">
+  <point lat="34.0522" lon="-118.2405" hae="110.0" ce="30.0" le="10.0"/>
+  <detail>
+    <contact callsign="RAVEN"/>
+    <track course="250.0" speed="2.5"/>
+  </detail>
+</event>
+<event version="2.0" uid="VIPER-1" type="a-f-G-U-C" time="2026-12-21T22:01:00Z" start="2026-12-21T22:01:00Z" stale="2026-12-21T22:06:00Z" how="m-g">
+  <point lat="34.0508" lon="-118.2392" hae="104.0" ce="12.0" le="6.0"/>
+  <detail>
+    <contact callsign="VIPER"/>
+    <__group name="Cyan" role="Team Member"/>
+    <track course="210.0" speed="1.0"/>
+    <status battery="75"/>
+  </detail>
+</event>
